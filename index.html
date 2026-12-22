@@ -315,9 +315,17 @@ document.getElementById("importFile").addEventListener("change",function(ev){
   r.onload=function(){
     try{
       var d=JSON.parse(r.result);
+      var untagged=[];
       (d.entries||[]).forEach(function(e){
+        if(!e.kid){untagged.push({data:e.photo,date:e.date});return;}
         if(!entries.some(function(x){return x.id===e.id;})){entries.push(e);dbPut(e);}
       });
+      if(untagged.length){
+        untagged.sort(function(a,b){return a.date.localeCompare(b.date);});
+        sortQueue=untagged;sortIdx=0;sortSaved=0;
+        document.getElementById("sortOverlay").classList.add("open");
+        showSort();
+      }
       milesDone=Object.assign({},milesDone,d.miles||{});
       localStorage.setItem("kids-miles",JSON.stringify(milesDone));
       render();toast("היומן שוחזר מהגיבוי");
@@ -358,14 +366,15 @@ document.getElementById("bulkFile").addEventListener("change",function(ev){
 });
 function showSort(){
   if(sortIdx>=sortQueue.length){closeSort();return;}
-  var f=sortQueue[sortIdx],date=fileDate(f);
+  var f=sortQueue[sortIdx],date=f.date||fileDate(f);
   document.getElementById("sortTitle").textContent="מיון תמונות · "+(sortIdx+1)+" מתוך "+sortQueue.length;
   document.getElementById("sortMeta").textContent=fmtDate(date)+" · קיילא "+ageAt(KIDS.keila.born,date)+" · איתי "+ageAt(KIDS.itay.born,date).replace("גיל","בן");
   var img=document.getElementById("sortImg");
-  shrink(f,function(data){img.src=data||"";img.dataset.data=data||"";});
+  if(f.data){img.src=f.data;img.dataset.data=f.data;}
+  else shrink(f,function(data){img.src=data||"";img.dataset.data=data||"";});
 }
 function sortPick(who){
-  var f=sortQueue[sortIdx],date=fileDate(f);
+  var f=sortQueue[sortIdx],date=f.date||fileDate(f);
   var data=document.getElementById("sortImg").dataset.data;
   if(who!=="skip"&&data){
     var kids=who==="both"?["keila","itay"]:[who];
