@@ -96,6 +96,8 @@ input[type=date]{width:100%;border:2px solid #e2e8f0;border-radius:16px;padding:
 </section>
 
 <div class="tools">
+  <button onclick="document.getElementById('bulkFile').click()">🗂️ מיון תמונות</button>
+  <input type="file" id="bulkFile" accept="image/*" multiple hidden>
   <button onclick="exportBackup()">⬇️ גיבוי היומן</button>
   <button onclick="document.getElementById('importFile').click()">⬆️ שחזור מגיבוי</button>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -120,6 +122,23 @@ input[type=date]{width:100%;border:2px solid #e2e8f0;border-radius:16px;padding:
   </div>
 </div>
 
+
+<div class="overlay" id="sortOverlay">
+  <div class="sheet">
+    <h3 id="sortTitle">מיון תמונות</h3>
+    <img id="sortImg" alt="" style="width:100%;border-radius:18px;max-height:46vh;object-fit:cover">
+    <p id="sortMeta" style="text-align:center;color:#64748b;margin:10px 0 4px;font-size:14px"></p>
+    <div class="pick">
+      <button onclick="sortPick('keila')" style="border-color:#ec4899;background:#fdf2f8;color:#db2777">👧 קיילא</button>
+      <button onclick="sortPick('itay')" style="border-color:#2563eb;background:#eff6ff;color:#2563eb">👶 איתי</button>
+    </div>
+    <div class="pick">
+      <button onclick="sortPick('both')">👧👶 שניהם</button>
+      <button onclick="sortPick('skip')">דלג ⏭️</button>
+    </div>
+    <button class="cancel" onclick="closeSort()">סיום המיון</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 var KIDS={
@@ -306,6 +325,64 @@ document.getElementById("importFile").addEventListener("change",function(ev){
   };
   r.readAsText(f);ev.target.value="";
 });
+
+/* ===== מיון תמונות בכמות ===== */
+var sortQueue=[],sortIdx=0,sortSaved=0;
+function fileDate(f){
+  var m=(f.name||"").match(/(20\d{2})(\d{2})(\d{2})/);
+  if(m)return m[1]+"-"+m[2]+"-"+m[3];
+  var d=new Date(f.lastModified||Date.now());
+  return d.toISOString().slice(0,10);
+}
+function shrink(file,cb){
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){
+    var max=1200,scale=Math.min(1,max/Math.max(img.width,img.height));
+    var c=document.createElement("canvas");
+    c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    cb(c.toDataURL("image/jpeg",0.82));
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);cb(null);};
+  img.src=url;
+}
+document.getElementById("bulkFile").addEventListener("change",function(ev){
+  var files=Array.prototype.slice.call(ev.target.files||[]);
+  ev.target.value="";
+  if(!files.length)return;
+  files.sort(function(a,b){return fileDate(a).localeCompare(fileDate(b));});
+  sortQueue=files;sortIdx=0;sortSaved=0;
+  document.getElementById("sortOverlay").classList.add("open");
+  showSort();
+});
+function showSort(){
+  if(sortIdx>=sortQueue.length){closeSort();return;}
+  var f=sortQueue[sortIdx],date=fileDate(f);
+  document.getElementById("sortTitle").textContent="מיון תמונות · "+(sortIdx+1)+" מתוך "+sortQueue.length;
+  document.getElementById("sortMeta").textContent=fmtDate(date)+" · קיילא "+ageAt(KIDS.keila.born,date)+" · איתי "+ageAt(KIDS.itay.born,date).replace("גיל","בן");
+  var img=document.getElementById("sortImg");
+  shrink(f,function(data){img.src=data||"";img.dataset.data=data||"";});
+}
+function sortPick(who){
+  var f=sortQueue[sortIdx],date=fileDate(f);
+  var data=document.getElementById("sortImg").dataset.data;
+  if(who!=="skip"&&data){
+    var kids=who==="both"?["keila","itay"]:[who];
+    kids.forEach(function(k,i){
+      var e={id:Date.now()+i,kid:k,date:date,text:"",photo:data};
+      entries.push(e);dbPut(e);
+    });
+    sortSaved++;
+  }
+  sortIdx++;showSort();
+}
+function closeSort(){
+  document.getElementById("sortOverlay").classList.remove("open");
+  render();
+  if(sortSaved)toast("🗂️ מוינו ונשמרו "+sortSaved+" תמונות ביומן");
+  sortQueue=[];sortIdx=0;sortSaved=0;
+}
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
 openDb(function(){dbAll(function(all){entries=all;render();});});
 render();
