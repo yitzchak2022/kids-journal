@@ -18,6 +18,7 @@ header p{color:#64748b;font-size:14px;margin-top:2px}
 .kid:active{transform:scale(.97)}
 .kid.keila{background:linear-gradient(135deg,#ec4899,#f472b6)}
 .kid.itay{background:linear-gradient(135deg,#2563eb,#38bdf8)}
+.kid.family{background:linear-gradient(135deg,#f59e0b,#f97316)}
 .kid.dim{opacity:.45}
 .kid .face{font-size:38px;line-height:1}
 .kid .name{font-size:20px;font-weight:800;margin-top:6px}
@@ -33,9 +34,10 @@ section h2{font-size:18px;margin-bottom:10px}
 .entry{position:relative;background:#fff;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 4px 14px rgba(15,23,42,.08)}
 .entry:before{content:"";position:absolute;right:-21px;top:20px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #ec4899}
 .entry.itay:before{border-color:#2563eb}
+.entry.family:before{border-color:#f59e0b}
 .entry .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#64748b;margin-bottom:6px}
 .entry .who{font-weight:800;font-size:13px}
-.entry .who.keila{color:#db2777}.entry .who.itay{color:#2563eb}
+.entry .who.keila{color:#db2777}.entry .who.itay{color:#2563eb}.entry .who.family{color:#d97706}
 .entry img{width:100%;border-radius:14px;margin:6px 0}
 .entry .txt{font-size:15px;line-height:1.55;white-space:pre-wrap}
 .entry .del{background:none;border:none;color:#cbd5e1;font-size:16px;cursor:pointer;padding:2px 6px}
@@ -55,6 +57,7 @@ section h2{font-size:18px;margin-bottom:10px}
 .pick button{flex:1;padding:13px;border-radius:16px;border:2px solid #e2e8f0;background:#fff;font-size:16px;font-weight:700;cursor:pointer}
 .pick button.sel-keila{border-color:#ec4899;background:#fdf2f8;color:#db2777}
 .pick button.sel-itay{border-color:#2563eb;background:#eff6ff;color:#2563eb}
+.pick button.sel-family{border-color:#f59e0b;background:#fffbeb;color:#d97706}
 textarea{width:100%;border:2px solid #e2e8f0;border-radius:16px;padding:13px;font-size:16px;font-family:inherit;min-height:96px;resize:vertical}
 input[type=date]{width:100%;border:2px solid #e2e8f0;border-radius:16px;padding:12px;font-size:16px;font-family:inherit;margin-top:10px;background:#fff}
 .photobtn{display:block;text-align:center;border:2px dashed #c4b5fd;color:#7c3aed;border-radius:16px;padding:14px;margin-top:12px;font-weight:700;cursor:pointer;background:#faf5ff}
@@ -79,6 +82,9 @@ input[type=date]{width:100%;border:2px solid #e2e8f0;border-radius:16px;padding:
   </button>
   <button class="kid itay" id="kid-itay" onclick="filterKid('itay')">
     <div class="face">👶</div><div class="name">איתי</div><div class="age" id="age-itay"></div>
+  </button>
+  <button class="kid family" id="kid-family" onclick="filterKid('family')">
+    <div class="face">👨‍👩‍👧‍👦</div><div class="name">משפחה</div><div class="age">כולנו יחד</div>
   </button>
 </div>
 
@@ -111,6 +117,7 @@ input[type=date]{width:100%;border:2px solid #e2e8f0;border-radius:16px;padding:
     <div class="pick">
       <button id="pick-keila" onclick="pickKid('keila')">👧 קיילא</button>
       <button id="pick-itay" onclick="pickKid('itay')">👶 איתי</button>
+      <button id="pick-family" onclick="pickKid('family')">👨‍👩‍👧‍👦 משפחה</button>
     </div>
     <textarea id="txt" placeholder="מה קרה? משפט חמוד, הישג, רגע שלא רוצים לשכוח..."></textarea>
     <label class="photobtn" for="photoFile">📷 הוספת תמונה</label>
@@ -133,7 +140,7 @@ input[type=date]{width:100%;border:2px solid #e2e8f0;border-radius:16px;padding:
       <button onclick="sortPick('itay')" style="border-color:#2563eb;background:#eff6ff;color:#2563eb">👶 איתי</button>
     </div>
     <div class="pick">
-      <button onclick="sortPick('both')">👧👶 שניהם</button>
+      <button onclick="sortPick('family')" style="border-color:#f59e0b;background:#fffbeb;color:#d97706">👨‍👩‍👧‍👦 משפחה</button>
       <button onclick="sortPick('skip')">דלג ⏭️</button>
     </div>
     <button class="cancel" onclick="closeSort()">סיום המיון</button>
@@ -143,7 +150,8 @@ input[type=date]{width:100%;border:2px solid #e2e8f0;border-radius:16px;padding:
 <script>
 var KIDS={
   keila:{name:"קיילא",face:"👧",born:"2023-06-15"},
-  itay:{name:"איתי",face:"👶",born:"2026-07-17"}
+  itay:{name:"איתי",face:"👶",born:"2026-07-17"},
+  family:{name:"משפחה",face:"👨‍👩‍👧‍👦",born:null}
 };
 var MILESTONES=[
   {id:"smile",ic:"😊",t:"חיוך ראשון"},
@@ -210,13 +218,12 @@ function dbDel(id){if(db)db.transaction("entries","readwrite").objectStore("entr
 function render(){
   document.getElementById("age-keila").textContent=ageText(KIDS.keila.born);
   document.getElementById("age-itay").textContent=ageText(KIDS.itay.born).replace("בת","בן");
-  document.getElementById("kid-keila").classList.toggle("dim",filter==="itay");
-  document.getElementById("kid-itay").classList.toggle("dim",filter==="keila");
+  ["keila","itay","family"].forEach(function(k){document.getElementById("kid-"+k).classList.toggle("dim",!!filter&&filter!==k);});
   var list=entries.filter(function(e){return !filter||e.kid===filter;})
     .sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id;});
   var tl=document.getElementById("timeline");
   tl.innerHTML=list.map(function(e){
-    return '<div class="entry '+e.kid+'"><div class="meta"><span class="who '+e.kid+'">'+KIDS[e.kid].face+" "+KIDS[e.kid].name+" · "+ageAt(KIDS[e.kid].born,e.date)+'</span><span>'+fmtDate(e.date)+' <button class="del" onclick="delEntry('+e.id+')" aria-label="מחיקה">✕</button></span></div>'
+    return '<div class="entry '+e.kid+'"><div class="meta"><span class="who '+e.kid+'">'+KIDS[e.kid].face+" "+KIDS[e.kid].name+(KIDS[e.kid].born?(" · "+ageAt(KIDS[e.kid].born,e.date)):"")+'</span><span>'+fmtDate(e.date)+' <button class="del" onclick="delEntry('+e.id+')" aria-label="מחיקה">✕</button></span></div>'
       +(e.photo?'<img src="'+e.photo+'" alt="">':"")
       +(e.text?'<div class="txt">'+e.text.replace(/</g,"&lt;")+"</div>":"")
       +"</div>";
@@ -262,8 +269,7 @@ function renderMemory(){
 function filterKid(k){filter=(filter===k)?null:k;render();}
 function pickKid(k){
   pick=k;
-  document.getElementById("pick-keila").className=k==="keila"?"sel-keila":"";
-  document.getElementById("pick-itay").className=k==="itay"?"sel-itay":"";
+  ["keila","itay","family"].forEach(function(x){document.getElementById("pick-"+x).className=k===x?("sel-"+x):"";});
 }
 function openSheet(){
   pickKid(filter||"keila");
@@ -377,7 +383,7 @@ function sortPick(who){
   var f=sortQueue[sortIdx],date=f.date||fileDate(f);
   var data=document.getElementById("sortImg").dataset.data;
   if(who!=="skip"&&data){
-    var kids=who==="both"?["keila","itay"]:[who];
+    var kids=[who];
     kids.forEach(function(k,i){
       var e={id:Date.now()+i,kid:k,date:date,text:"",photo:data};
       entries.push(e);dbPut(e);
