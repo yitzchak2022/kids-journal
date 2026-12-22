@@ -292,7 +292,7 @@ function openFolder(k){
   document.getElementById("folderTitle").textContent=KIDS[k].face+" התיקייה של "+KIDS[k].name;
   var list=entries.filter(function(e){return e.kid===k;}).sort(function(a,b){return b.date.localeCompare(a.date);});
   document.getElementById("folderGrid").innerHTML=list.length?list.map(function(e){
-    return '<div class="card">'+(e.photo?'<img src="'+e.photo+'" alt="">':'')+'<div class="cap">'+esc(e.text||"רגע מתוק")+'<small>'+fmtDate(e.date)+(KIDS[k].born?(" · "+ageAt(KIDS[k].born,e.date)):"")+'</small></div></div>';
+    return '<div class="card">'+(e.photo?'<img src="'+e.photo+'" alt="">':'')+'<div class="cap">'+(e.text||"רגע מתוק")+'<small>'+fmtDate(e.date)+(KIDS[k].born?(" · "+ageAt(KIDS[k].born,e.date)):"")+'</small></div></div>';
   }).join(""):'<p style="grid-column:1/-1;text-align:center;color:#64748b">עדיין אין תמונות בתיקייה הזאת</p>';
   document.getElementById("folder").classList.add("open");
   document.getElementById("timeline").style.display="none";
