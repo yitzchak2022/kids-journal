@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>יומן גדילה — קיילא ואיתי</title>
+<meta name="theme-color" content="#ec4899">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(160deg,#fdf2f8,#eff6ff 55%,#fefce8);color:#1e293b;min-height:100vh;padding-bottom:96px}
+header{padding:20px 18px 6px;text-align:center}
+header h1{font-size:26px;background:linear-gradient(90deg,#ec4899,#8b5cf6,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:#64748b;font-size:14px;margin-top:2px}
+.kids{display:flex;gap:12px;padding:14px 16px 4px}
+.kid{flex:1;border:none;border-radius:22px;padding:16px 10px;color:#fff;cursor:pointer;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.15);transition:transform .15s,opacity .15s}
+.kid:active{transform:scale(.97)}
+.kid.keila{background:linear-gradient(135deg,#ec4899,#f472b6)}
+.kid.itay{background:linear-gradient(135deg,#2563eb,#38bdf8)}
+.kid.dim{opacity:.45}
+.kid .face{font-size:38px;line-height:1}
+.kid .name{font-size:20px;font-weight:800;margin-top:6px}
+.kid .age{font-size:13px;opacity:.95;margin-top:2px}
+.memory{margin:14px 16px 0;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 8px 20px rgba(249,115,22,.35)}
+.memory b{font-size:15px}
+.memory p{font-size:14px;margin-top:4px;line-height:1.5}
+.memory img{width:100%;border-radius:14px;margin-top:10px}
+section{padding:16px}
+section h2{font-size:18px;margin-bottom:10px}
+.timeline{position:relative;padding-right:22px}
+.timeline:before{content:"";position:absolute;right:7px;top:6px;bottom:6px;width:3px;border-radius:3px;background:linear-gradient(#ec4899,#8b5cf6,#2563eb)}
+.entry{position:relative;background:#fff;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 4px 14px rgba(15,23,42,.08)}
+.entry:before{content:"";position:absolute;right:-21px;top:20px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #ec4899}
+.entry.itay:before{border-color:#2563eb}
+.entry .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#64748b;margin-bottom:6px}
+.entry .who{font-weight:800;font-size:13px}
+.entry .who.keila{color:#db2777}.entry .who.itay{color:#2563eb}
+.entry img{width:100%;border-radius:14px;margin:6px 0}
+.entry .txt{font-size:15px;line-height:1.55;white-space:pre-wrap}
+.entry .del{background:none;border:none;color:#cbd5e1;font-size:16px;cursor:pointer;padding:2px 6px}
+.empty{text-align:center;color:#94a3b8;padding:34px 10px;font-size:15px;line-height:1.7}
+.miles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mile{background:#fff;border-radius:16px;padding:12px;box-shadow:0 3px 10px rgba(15,23,42,.07);cursor:pointer;border:2px solid transparent}
+.mile.done{border-color:#22c55e;background:#f0fdf4}
+.mile .ic{font-size:24px}
+.mile .t{font-weight:700;font-size:14px;margin-top:4px}
+.mile .d{font-size:12px;color:#64748b;margin-top:2px}
+.fab{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;border:none;border-radius:999px;padding:16px 34px;font-size:18px;font-weight:800;box-shadow:0 12px 28px rgba(139,92,246,.45);cursor:pointer;z-index:20}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;z-index:30}
+.overlay.open{display:flex}
+.sheet{background:#fff;width:100%;border-radius:26px 26px 0 0;padding:20px 18px 28px;max-height:92vh;overflow:auto}
+.sheet h3{font-size:20px;margin-bottom:14px;text-align:center}
+.pick{display:flex;gap:10px;margin-bottom:14px}
+.pick button{flex:1;padding:13px;border-radius:16px;border:2px solid #e2e8f0;background:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.pick button.sel-keila{border-color:#ec4899;background:#fdf2f8;color:#db2777}
+.pick button.sel-itay{border-color:#2563eb;background:#eff6ff;color:#2563eb}
+textarea{width:100%;border:2px solid #e2e8f0;border-radius:16px;padding:13px;font-size:16px;font-family:inherit;min-height:96px;resize:vertical}
+input[type=date]{width:100%;border:2px solid #e2e8f0;border-radius:16px;padding:12px;font-size:16px;font-family:inherit;margin-top:10px;background:#fff}
+.photobtn{display:block;text-align:center;border:2px dashed #c4b5fd;color:#7c3aed;border-radius:16px;padding:14px;margin-top:12px;font-weight:700;cursor:pointer;background:#faf5ff}
+#photoPrev{width:100%;border-radius:16px;margin-top:12px;display:none}
+.save{width:100%;margin-top:16px;background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;border:none;border-radius:16px;padding:16px;font-size:18px;font-weight:800;cursor:pointer}
+.cancel{width:100%;margin-top:8px;background:none;border:none;color:#64748b;padding:10px;font-size:15px;cursor:pointer}
+.tools{display:flex;gap:10px;padding:0 16px 6px}
+.tools button{flex:1;background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;color:#475569}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e293b;color:#fff;padding:12px 22px;border-radius:999px;font-size:15px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:40;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header>
+  <h1>יומן גדילה</h1>
+  <p>הרגעים של קיילא ואיתי, נשמרים לתמיד</p>
+</header>
+
+<div class="kids">
+  <button class="kid keila" id="kid-keila" onclick="filterKid('keila')">
+    <div class="face">👧</div><div class="name">קיילא</div><div class="age" id="age-keila"></div>
+  </button>
+  <button class="kid itay" id="kid-itay" onclick="filterKid('itay')">
+    <div class="face">👶</div><div class="name">איתי</div><div class="age" id="age-itay"></div>
+  </button>
+</div>
+
+<div id="memoryBox"></div>
+
+<section>
+  <h2>ציר הזמן שלנו</h2>
+  <div class="timeline" id="timeline"></div>
+  <div class="empty" id="emptyMsg">עוד אין רגעים ביומן.<br>לחצו על ״רגע חדש״ והוסיפו את הראשון —<br>תמונה, משפט חמוד, או אבן דרך.</div>
+</section>
+
+<section>
+  <h2>אבני דרך</h2>
+  <div class="miles" id="miles"></div>
+</section>
+
+<div class="tools">
+  <button onclick="exportBackup()">⬇️ גיבוי היומן</button>
+  <button onclick="document.getElementById('importFile').click()">⬆️ שחזור מגיבוי</button>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+</div>
+
+<button class="fab" onclick="openSheet()">+ רגע חדש</button>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <h3>רגע חדש ביומן</h3>
+    <div class="pick">
+      <button id="pick-keila" onclick="pickKid('keila')">👧 קיילא</button>
+      <button id="pick-itay" onclick="pickKid('itay')">👶 איתי</button>
+    </div>
+    <textarea id="txt" placeholder="מה קרה? משפט חמוד, הישג, רגע שלא רוצים לשכוח..."></textarea>
+    <label class="photobtn" for="photoFile">📷 הוספת תמונה</label>
+    <input type="file" id="photoFile" accept="image/*" hidden>
+    <img id="photoPrev" alt="">
+    <input type="date" id="dateInput">
+    <button class="save" onclick="saveEntry()">שמירה ביומן</button>
+    <button class="cancel" onclick="closeSheet()">ביטול</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+var KIDS={
+  keila:{name:"קיילא",face:"👧",born:"2023-06-15"},
+  itay:{name:"איתי",face:"👶",born:"2026-07-17"}
+};
+var MILESTONES=[
+  {id:"smile",ic:"😊",t:"חיוך ראשון"},
+  {id:"roll",ic:"🔄",t:"התהפכות ראשונה"},
+  {id:"sit",ic:"🧸",t:"ישיבה לבד"},
+  {id:"crawl",ic:"🐛",t:"זחילה"},
+  {id:"tooth",ic:"🦷",t:"שן ראשונה"},
+  {id:"word",ic:"💬",t:"מילה ראשונה"},
+  {id:"stand",ic:"🧍",t:"עמידה לבד"},
+  {id:"walk",ic:"👣",t:"צעדים ראשונים"},
+  {id:"eat",ic:"🥄",t:"אוכל לבד"},
+  {id:"gan",ic:"🎒",t:"יום ראשון בגן"},
+  {id:"bike",ic:"🚲",t:"אופניים בלי גלגלי עזר"},
+  {id:"read",ic:"📖",t:"קורא/ת לבד"}
+];
+var filter=null, pick="keila", photoData=null;
+var entries=[], milesDone={};
+try{milesDone=JSON.parse(localStorage.getItem("kids-miles")||"{}");}catch(e){}
+
+function ageText(born){
+  var b=new Date(born), n=new Date();
+  var months=(n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth());
+  if(n.getDate()<b.getDate())months--;
+  if(months<0)return "בקרוב";
+  if(months<24)return months+" חודשים";
+  var y=Math.floor(months/12), m=months%12;
+  return m?("בת "+y+" ו"+m+" חודשים"):("בת "+y);
+}
+function ageAt(born,date){
+  var b=new Date(born), d=new Date(date);
+  var months=(d.getFullYear()-b.getFullYear())*12+(d.getMonth()-b.getMonth());
+  if(d.getDate()<b.getDate())months--;
+  if(months<0)return "";
+  if(months<24)return "גיל "+months+" חודשים";
+  var y=Math.floor(months/12), m=months%12;
+  return "גיל "+y+(m?(" ו"+m+" חודשים"):"");
+}
+function fmtDate(iso){
+  var d=new Date(iso+"T12:00:00");
+  return d.toLocaleDateString("he-IL",{day:"numeric",month:"long",year:"numeric"});
+}
+function toast(msg){
+  var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  setTimeout(function(){t.classList.remove("show");},2600);
+}
+
+/* IndexedDB */
+var db=null;
+function openDb(cb){
+  var req=indexedDB.open("kids-journal",1);
+  req.onupgradeneeded=function(){req.result.createObjectStore("entries",{keyPath:"id"});};
+  req.onsuccess=function(){db=req.result;cb();};
+  req.onerror=function(){cb();};
+}
+function dbAll(cb){
+  if(!db)return cb([]);
+  var tx=db.transaction("entries","readonly").objectStore("entries").getAll();
+  tx.onsuccess=function(){cb(tx.result||[]);};
+  tx.onerror=function(){cb([]);};
+}
+function dbPut(e){if(db)db.transaction("entries","readwrite").objectStore("entries").put(e);}
+function dbDel(id){if(db)db.transaction("entries","readwrite").objectStore("entries").delete(id);}
+
+function render(){
+  document.getElementById("age-keila").textContent=ageText(KIDS.keila.born);
+  document.getElementById("age-itay").textContent=ageText(KIDS.itay.born).replace("בת","בן");
+  document.getElementById("kid-keila").classList.toggle("dim",filter==="itay");
+  document.getElementById("kid-itay").classList.toggle("dim",filter==="keila");
+  var list=entries.filter(function(e){return !filter||e.kid===filter;})
+    .sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id;});
+  var tl=document.getElementById("timeline");
+  tl.innerHTML=list.map(function(e){
+    return '<div class="entry '+e.kid+'"><div class="meta"><span class="who '+e.kid+'">'+KIDS[e.kid].face+" "+KIDS[e.kid].name+" · "+ageAt(KIDS[e.kid].born,e.date)+'</span><span>'+fmtDate(e.date)+' <button class="del" onclick="delEntry('+e.id+')" aria-label="מחיקה">✕</button></span></div>'
+      +(e.photo?'<img src="'+e.photo+'" alt="">':"")
+      +(e.text?'<div class="txt">'+e.text.replace(/</g,"&lt;")+"</div>":"")
+      +"</div>";
+  }).join("");
+  document.getElementById("emptyMsg").style.display=list.length?"none":"block";
+  renderMiles(); renderMemory();
+}
+function renderMiles(){
+  var kid=filter||"keila";
+  document.getElementById("miles").innerHTML=MILESTONES.map(function(m){
+    var done=milesDone[kid+"-"+m.id];
+    return '<div class="mile'+(done?" done":"")+'" onclick="toggleMile(\''+m.id+'\')"><div class="ic">'+m.ic+'</div><div class="t">'+m.t+'</div><div class="d">'+(done?("✓ "+fmtDate(done)):"לחצו כשזה קורה")+"</div></div>";
+  }).join("");
+}
+function toggleMile(id){
+  var kid=filter||"keila", key=kid+"-"+id;
+  if(milesDone[key]){delete milesDone[key];}
+  else{
+    milesDone[key]=new Date().toISOString().slice(0,10);
+    var m=MILESTONES.filter(function(x){return x.id===id;})[0];
+    var e={id:Date.now(),kid:kid,date:milesDone[key],text:m.ic+" אבן דרך: "+m.t+"!",photo:null};
+    entries.push(e);dbPut(e);
+    toast("🎉 "+KIDS[kid].name+": "+m.t);
+  }
+  localStorage.setItem("kids-miles",JSON.stringify(milesDone));
+  render();
+}
+function renderMemory(){
+  var box=document.getElementById("memoryBox");
+  var now=new Date(), best=null,bestLabel="";
+  entries.forEach(function(e){
+    var d=new Date(e.date+"T12:00:00");
+    var diffDays=Math.floor((now-d)/86400000);
+    [[365,"היום לפני שנה"],[182,"לפני חצי שנה"],[30,"לפני חודש"]].forEach(function(p){
+      if(Math.abs(diffDays-p[0])<=3&&!best){best=e;bestLabel=p[1];}
+    });
+  });
+  if(!best){box.innerHTML="";return;}
+  box.innerHTML='<div class="memory"><b>✨ '+bestLabel+" — "+KIDS[best.kid].name+"</b>"
+    +(best.text?"<p>"+best.text.replace(/</g,"&lt;")+"</p>":"")
+    +(best.photo?'<img src="'+best.photo+'" alt="">':"")+"</div>";
+}
+function filterKid(k){filter=(filter===k)?null:k;render();}
+function pickKid(k){
+  pick=k;
+  document.getElementById("pick-keila").className=k==="keila"?"sel-keila":"";
+  document.getElementById("pick-itay").className=k==="itay"?"sel-itay":"";
+}
+function openSheet(){
+  pickKid(filter||"keila");
+  document.getElementById("dateInput").value=new Date().toISOString().slice(0,10);
+  document.getElementById("overlay").classList.add("open");
+}
+function closeSheet(){document.getElementById("overlay").classList.remove("open");}
+document.getElementById("photoFile").addEventListener("change",function(ev){
+  var f=ev.target.files[0];if(!f)return;
+  var img=new Image(), url=URL.createObjectURL(f);
+  img.onload=function(){
+    var max=1200, scale=Math.min(1,max/Math.max(img.width,img.height));
+    var c=document.createElement("canvas");
+    c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    photoData=c.toDataURL("image/jpeg",0.82);
+    var p=document.getElementById("photoPrev");p.src=photoData;p.style.display="block";
+    URL.revokeObjectURL(url);
+  };
+  img.src=url;
+});
+function saveEntry(){
+  var text=document.getElementById("txt").value.trim();
+  var date=document.getElementById("dateInput").value||new Date().toISOString().slice(0,10);
+  if(!text&&!photoData){toast("כתבו משהו או הוסיפו תמונה");return;}
+  var e={id:Date.now(),kid:pick,date:date,text:text,photo:photoData};
+  entries.push(e);dbPut(e);
+  document.getElementById("txt").value="";photoData=null;
+  document.getElementById("photoPrev").style.display="none";
+  document.getElementById("photoFile").value="";
+  closeSheet();render();
+  toast("💖 הרגע נשמר ביומן");
+}
+function delEntry(id){
+  if(!confirm("למחוק את הרגע הזה מהיומן?"))return;
+  entries=entries.filter(function(e){return e.id!==id;});
+  dbDel(id);render();
+}
+function exportBackup(){
+  var payload=JSON.stringify({entries:entries,miles:milesDone});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([payload],{type:"application/json"}));
+  a.download="יומן-גדילה-גיבוי.json";a.click();
+  toast("הגיבוי ירד לטלפון");
+}
+document.getElementById("importFile").addEventListener("change",function(ev){
+  var f=ev.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      (d.entries||[]).forEach(function(e){
+        if(!entries.some(function(x){return x.id===e.id;})){entries.push(e);dbPut(e);}
+      });
+      milesDone=Object.assign({},milesDone,d.miles||{});
+      localStorage.setItem("kids-miles",JSON.stringify(milesDone));
+      render();toast("היומן שוחזר מהגיבוי");
+    }catch(err){toast("הקובץ לא תקין");}
+  };
+  r.readAsText(f);ev.target.value="";
+});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+openDb(function(){dbAll(function(all){entries=all;render();});});
+render();
+</script>
+</body>
+</html>
