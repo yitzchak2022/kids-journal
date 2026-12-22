@@ -398,6 +398,15 @@ function closeSort(){
   if(sortSaved)toast("🗂️ מוינו ונשמרו "+sortSaved+" תמונות ביומן");
   sortQueue=[];sortIdx=0;sortSaved=0;
 }
+
+/* טעינה אוטומטית של רגעים שהוכנו עבורך */
+fetch("data-028036441406bc64.json").then(function(r){return r.json();}).then(function(d){
+  var added=0;
+  (d.entries||[]).forEach(function(e){
+    if(e.kid&&!entries.some(function(x){return x.id===e.id;})){entries.push(e);dbPut(e);added++;}
+  });
+  if(added){render();toast("💖 נוספו "+added+" רגעים ליומן");}
+}).catch(function(){});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
 openDb(function(){dbAll(function(all){entries=all;render();});});
 render();
