@@ -103,7 +103,15 @@ input[type=date]{width:100%;border:2px solid #e2e8f0;border-radius:16px;padding:
 
 <section>
   <h2>ציר הזמן שלנו</h2>
-  <div class="timeline" id="timeline"></div>
+  
+<div class="folder" id="folder">
+  <div class="folder-head">
+    <button onclick="closeFolder()">➡️ חזרה</button>
+    <h2 id="folderTitle"></h2>
+  </div>
+  <div class="grid" id="folderGrid"></div>
+</div>
+<div class="timeline" id="timeline"></div>
   <div class="empty" id="emptyMsg">עוד אין רגעים ביומן.<br>לחצו על ״רגע חדש״ והוסיפו את הראשון —<br>תמונה, משפט חמוד, או אבן דרך.</div>
 </section>
 
@@ -297,7 +305,7 @@ function closeFolder(){
   document.getElementById("timeline").style.display="";
   render();
 }
-function filterKid(k){filter=(filter===k)?null:k;render();}
+function filterKid(k){if(filter===k){closeFolder();return;}openFolder(k);}
 function pickKid(k){
   pick=k;
   ["keila","itay","family"].forEach(function(x){document.getElementById("pick-"+x).className=k===x?("sel-"+x):"";});
