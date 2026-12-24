@@ -440,7 +440,8 @@ function closeSort(){
 
 /* טעינה אוטומטית של רגעים שהוכנו עבורך */
 var DATA_PARTS=[];for(var pi=1;pi<=16;pi++)DATA_PARTS.push("data-028036441406bc64-"+pi+".json");
-function loadHosted(){
+var REMOVED=[1797949680560,1797949680571,1797949680572,1797949680573];
+function loadHosted(){entries=entries.filter(function(e){if(REMOVED.indexOf(e.id)>-1){dbDel(e.id);return false;}return true;});
   Promise.all(DATA_PARTS.map(function(u){return fetch(u).then(function(r){return r.ok?r.json():{entries:[]};}).catch(function(){return{entries:[]};});})).then(function(parts){
     var added=0;
     parts.forEach(function(d){(d.entries||[]).forEach(function(e){
